@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # REGLA 1: Captura la ruta exacta de productos con barra al final
+            - id: technova-productos-con-slash
+              uri: http://127.0.0.1:8000
+              predicates:
+                - Path=/api/v1/producto/
+
+            # REGLA 2: Por si acaso se envía sin barra al final
+            - id: technova-productos-sin-slash
+              uri: http://127.0.0.1:8000
+              predicates:
+                - Path=/api/v1/producto
+
+            # REGLA 3: Mapeo general para cualquier otra ruta de la API v1
+            - id: technova-django-v1-fallback
+              uri: http://127.0.0.1:8000
+              predicates:
+                - Path=/api/v1/**
+
+            # REGLA 4: Captura la consola de administración de Django
+            - id: django-admin-route
+              uri: http://127.0.0.1:8000
+              predicates:
+                - Path=/admin/**
+
+# BLOQUE DE LOGS: Muestra el comportamiento y errores en la consola de Spring Boot
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE
+    org.springframework.http.server.reactive: DEBUG
+    reactor.netty.http.server: DEBUG
